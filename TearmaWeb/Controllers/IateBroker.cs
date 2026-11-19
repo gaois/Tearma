@@ -233,11 +233,7 @@ public class IateBroker(
 
                 var pretty = PrettifyIate.Entry(entry, left, right);
 
-                if (i < 2)
-                    model.Exacts.Add(pretty);
-                else
-                    model.Relateds.Add(pretty);
-
+                model.Entries.Add(pretty);
                 model.Count++;
             }
         }
@@ -294,8 +290,8 @@ public class IateBroker(
         command.Parameters.Add("@word", SqlDbType.NVarChar, 255).Value = word;
 
         await using var reader = await command.ExecuteReaderAsync();
-        
-        if (await reader.ReadAsync())
+
+        if(await reader.ReadAsync())
         {
             payload = (string)reader["Payload"];
         }

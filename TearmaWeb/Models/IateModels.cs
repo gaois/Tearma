@@ -215,8 +215,7 @@ public class Search
 
 	public int Count = 0;
 	public bool HasMore = false;
-	public List<string> Exacts = [];
-	public List<string> Relateds = [];
+	public List<string> Entries = [];
     public List<Language> Langs { get; set; } = Language.Langs;
 }
 
@@ -226,44 +225,29 @@ public static class IateSearchPayloadBuilder
     {
         return
         [
-            Exact("ga", "en", word),
-            Exact("en", "ga", word),
-            Related("ga", "en", word),
-            Related("en", "ga", word)
+            AllInOne(word)
+            //Exact("ga", "en", word),
+            //Exact("en", "ga", word),
+            //Related("ga", "en", word),
+            //Related("en", "ga", word)
         ];
     }
 
-    private static IateSearchRequestBlock Exact(string source, string target, string word)
+    private static IateSearchRequestBlock AllInOne(string word)
     {
         return new IateSearchRequestBlock
         {
-            Limit = 10,
+            Limit = 100,
             Expand = true,
             SearchRequest = new IateSearchRequest
             {
-                Sources = [source],
+                Sources = ["ga", "en"],
                 //Targets = [target, "de", "fr", "es", "it", "la"],
-                Targets = [target, ..Language.LangAbbrs()],
-                Query = word,
-                QueryOperator = 3
-            }
-        };
-    }
-
-    private static IateSearchRequestBlock Related(string source, string target, string word)
-    {
-        return new IateSearchRequestBlock
-        {
-            Limit = 101,
-            Expand = true,
-            SearchRequest = new IateSearchRequest
-            {
-                Sources = [source],
-                //Targets = [target, "de", "fr", "es", "it", "la"],
-                Targets = [target, ..Language.LangAbbrs()],
+                Targets = ["ga", "en", ..Language.LangAbbrs()],
                 Query = word,
                 QueryOperator = 1
             }
         };
     }
+
 }

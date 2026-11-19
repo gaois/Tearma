@@ -45,14 +45,14 @@ public class IateController(IateBroker iateBroker, AltchaBroker altchaBroker) : 
         await iateBroker.DoSearchAsync(model);
 
         // data for Plausible analytics
-        ViewData["IsTextSearch"] = "true";
-        ViewData["IsTextSearchResultful"] =
-            model.Exacts.Count > 0 || model.Relateds.Count > 0 ? "true" :"false";
-        ViewData["SearchText00"] =
-            model.Exacts.Count == 0 && model.Relateds.Count == 0 ? model.Word : "";
-        ViewData["SearchText01"] =
-            model.Exacts.Count == 0 && model.Relateds.Count > 0 ? model.Word : "";
-        ViewData["SearchText1X"] = model.Exacts.Count > 0 ? model.Word : "";
+        //ViewData["IsTextSearch"] = "true";
+        //ViewData["IsTextSearchResultful"] =
+        //    model.Entries.Count > 0 ? "true" :"false";
+        //ViewData["SearchText00"] =
+        //    model.Exacts.Count == 0 && model.Relateds.Count == 0 ? model.Word : "";
+        //ViewData["SearchText01"] =
+        //    model.Exacts.Count == 0 && model.Relateds.Count > 0 ? model.Word : "";
+        //ViewData["SearchText1X"] = model.Exacts.Count > 0 ? model.Word : "";
 
         return View("IateSearch", model);
 	}

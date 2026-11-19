@@ -86,13 +86,7 @@
     <span class="text en" lang="en">Options</span>
 </a>
 
-<div class="sectitle strong">
-	<span class="icon far fa-dot-circle"></span>
-	<span class="ga" lang="ga">Torthaí beachta</span>
-	<span class="en" lang="en">Exact matches</span>
-</div>
-
-@if (Model.Exacts.Count == 0)
+@if (Model.Entries.Count == 0)
 {
     <div class="nojoy">
         <div class="ga">Níor aimsíodh téarma ar bith.</div>
@@ -101,7 +95,7 @@
 }
 else
 {
-    @foreach(string s in Model.Exacts)
+    @foreach(string s in Model.Entries)
     {
         <p>
             @Html.Raw(s)
@@ -109,25 +103,4 @@ else
     }
 }
 
-<div class="sectitle strong">
-    <span class="icon fas fa-bullseye"></span>
-    <span class="ga" lang="ga">Torthaí gaolmhara</span>
-    <span class="en" lang="en">Related matches</span>
-</div>
 
-@if (Model.Relateds.Count == 0)
-{
-    <div class="nojoy">
-        <div class="ga">Níor aimsíodh téarma ar bith.</div>
-        <div class="en">No terms found.</div>
-    </div>
-}
-else
-{
-    @foreach (string s in Model.Relateds)
-    {
-        <p>
-            @Html.Raw(s)
-        </p>
-    }
-}
