@@ -12,10 +12,16 @@
 </div>
 
 <script>
-window.addEventListener("load", () => {
-  const widget = document.querySelector('altcha-widget');
-  widget.addEventListener('verified', (ev) => {
-    window.location = document.querySelector("#altcha-container").getAttribute("data-returnurl");
-  });
-});
+    window.addEventListener("load", () => {
+      const widget = document.querySelector('altcha-widget');
+      if (widget) {
+        widget.addEventListener('verified', (ev) => {
+          const container = document.querySelector("#altcha-container");
+          const returnUrl = container?.getAttribute("data-returnurl");
+          if (returnUrl) {
+            window.location.href = returnUrl;
+          }
+        });
+      }
+    });
 </script>
