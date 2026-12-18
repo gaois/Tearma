@@ -1,4 +1,5 @@
 ﻿using BotDetect.Web;
+using Gaois.Altcha;
 using Gaois.QueryLogger;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Rewrite;
@@ -20,6 +21,9 @@ public class Startup(IConfiguration configuration, IWebHostEnvironment environme
         });
 
         services.AddControllersWithViews();
+
+        // Altcha
+        services.AddAltcha(configuration);
 
         // Session (needed by BotDetect/Captcha)
         services.AddSession(options =>
@@ -99,7 +103,6 @@ public class Startup(IConfiguration configuration, IWebHostEnvironment environme
         // Brokers
         services.AddScoped<Controllers.Broker>();
         services.AddSingleton<Controllers.IateBroker>();
-        services.AddSingleton<Controllers.AltchaBroker>();
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
@@ -145,7 +148,7 @@ public class Startup(IConfiguration configuration, IWebHostEnvironment environme
         //if (env.IsProduction())
         //    app.UseOutputCache();
 
-        // Endpoint routing (replacement for UseMvc)
+        // Endpoint routing
         app.UseEndpoints(endpoints =>
         {
             // Home page
@@ -259,17 +262,6 @@ public class Startup(IConfiguration configuration, IWebHostEnvironment environme
                 name: "ask",
                 pattern: "/ceist/",
                 defaults: new { controller = "Ask", action = "Ask" });
-
-            // Altcha
-            endpoints.MapControllerRoute(
-                name: "altcha-getchallenge",
-                pattern: "/altcha/challenge.json",
-                defaults: new { controller = "Altcha", action = "GetChallenge" });
-            endpoints.MapControllerRoute(
-                name: "altcha-wall",
-                pattern: "/altcha/",
-                defaults: new { controller = "Altcha", action = "AltchaWall" });
-
         });
     }
 }

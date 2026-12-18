@@ -1,11 +1,12 @@
 ﻿using Ansa.Extensions;
+using Gaois.Altcha;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using TearmaWeb.Models.Iate;
 
 namespace TearmaWeb.Controllers;
 
-public class IateController(IateBroker iateBroker, AltchaBroker altchaBroker) : Controller
+public class IateController(IateBroker iateBroker) : Controller
 {
     private static bool IsSuper(HttpRequest request)
     {
@@ -21,11 +22,9 @@ public class IateController(IateBroker iateBroker, AltchaBroker altchaBroker) : 
     }
 
     [OutputCache]
+    [RequireAltchaVerification]
     public async Task<IActionResult> Search(string word, string lang)
     {
-        if(!await altchaBroker.verifyChallenge(Request))
-            return Redirect("/altcha/?returnUrl=" + Request.Path + Request.QueryString);
-
         if (word.IsNullOrWhiteSpace())
             return new RedirectToActionResult("Index", "Home", null);
 

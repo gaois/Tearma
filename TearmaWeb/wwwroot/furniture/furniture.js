@@ -345,22 +345,18 @@ function fallbackCopyTextToClipboard(text) {
 let peekDone = false;
 $(document).ready(function () {
     const $provider = $("a.provider.noncurrent");
-    if ($provider.length>0) {
-        const widget = document.querySelector('altcha-widget');
-        widget.addEventListener('verified', (ev) => {
-            if (!peekDone) {
-                peekDone = true;
-                maybePeek();
-                widget.verify();
-            }
-        });
+    if ($provider.length > 0) {
+        if (!peekDone) {
+            peekDone = true;
+            maybePeek();
+        }
     }
 });
 function maybePeek(){
     const $provider = $("a.provider.noncurrent");
     if($provider.length>0){
         const word = $("input.searchbox").val();
-        const provider = $provider.hasClass("iate") ? "iate" : "tearma"; 
+        const provider = $provider.hasClass("iate") ? "iate" : "tearma";
         if(provider == "iate"){
             $.getJSON("/peekIate.json", {word}, function(data){
                 finishPeek(data);

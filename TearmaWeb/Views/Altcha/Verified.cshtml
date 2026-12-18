@@ -1,0 +1,22 @@
+﻿@using System.Text.Encodings.Web
+@model Gaois.Altcha.AltchaPageModel
+
+@{
+    Layout = "_HomeLayout";
+    ViewBag.swapper = "";
+}
+
+@section Rightie { }
+
+<div id="altcha-container" style="max-width: 300px; margin: 50px auto 0px auto">
+    <p>Fan linn · Please wait…</p>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ReturnUrl))
+{
+    <script>
+        setTimeout(function () {
+            window.location.href = "@(Html.Raw(JavaScriptEncoder.Default.Encode(Model.ReturnUrl)))";
+        }, 150);
+    </script>
+}

@@ -1,4 +1,5 @@
 ﻿using Ansa.Extensions;
+using Gaois.Altcha;
 using Gaois.QueryLogger;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
@@ -8,9 +9,8 @@ using TearmaWeb.Models.Home;
 
 namespace TearmaWeb.Controllers;
 
-public partial class HomeController(IQueryLogger queryLogger, Broker broker, AltchaBroker altchaBroker) : Controller
+public partial class HomeController(IQueryLogger queryLogger, Broker broker) : Controller
 {
-
     [GeneratedRegex(@"^\#[0-9]+$")]
     private static partial Regex IdRegex();
 
@@ -43,11 +43,9 @@ public partial class HomeController(IQueryLogger queryLogger, Broker broker, Alt
     // ---------------------------
     // Single entry page
     // ---------------------------
+    [RequireAltchaVerification]
     public async Task<IActionResult> Entry(int id)
     {
-        if(!await altchaBroker.verifyChallenge(Request))
-            return Redirect("/altcha/?returnUrl=" + Request.Path + Request.QueryString);
-
         var model = new Entry { Id = id };
         await broker.DoEntryAsync(model);
 
@@ -62,11 +60,9 @@ public partial class HomeController(IQueryLogger queryLogger, Broker broker, Alt
     // Quick search
     // ---------------------------
     [OutputCache]
+    [RequireAltchaVerification]
     public async Task<IActionResult> QuickSearch(string word, string? lang)
     {
-        if(!await altchaBroker.verifyChallenge(Request))
-            return Redirect("/altcha/?returnUrl=" + Request.Path + Request.QueryString);
-
         if (word.IsNullOrWhiteSpace())
             return RedirectToAction("Index");
 
@@ -120,6 +116,7 @@ public partial class HomeController(IQueryLogger queryLogger, Broker broker, Alt
     // Advanced search
     // ---------------------------
     [OutputCache]
+    [RequireAltchaVerification]
     public async Task<IActionResult> AdvSearch(
         string? word,
         string length,
@@ -129,9 +126,6 @@ public partial class HomeController(IQueryLogger queryLogger, Broker broker, Alt
         int domainID,
         int page)
     {
-        if(!await altchaBroker.verifyChallenge(Request))
-            return Redirect("/altcha/?returnUrl=" + Request.Path + Request.QueryString);
-
         using var stopwatch = new SimpleTimer();
 
         lang ??= "";
@@ -186,11 +180,9 @@ public partial class HomeController(IQueryLogger queryLogger, Broker broker, Alt
     // Domain list
     // ---------------------------
     [OutputCache]
+    [RequireAltchaVerification]
     public async Task<IActionResult> Domains(string? lang)
     {
-        if(!await altchaBroker.verifyChallenge(Request))
-            return Redirect("/altcha/?returnUrl=" + Request.Path + Request.QueryString);
-
         var model = new Domains
         {
             Lang = lang ?? ""
@@ -207,11 +199,9 @@ public partial class HomeController(IQueryLogger queryLogger, Broker broker, Alt
     // ---------------------------
     // Single domain page
     // ---------------------------
+    [RequireAltchaVerification]
     public async Task<IActionResult> Domain(int domID, string? lang, int page = 1)
     {
-        if(!await altchaBroker.verifyChallenge(Request))
-            return Redirect("/altcha/?returnUrl=" + Request.Path + Request.QueryString);
-
         using var stopwatch = new SimpleTimer();
 
         var model = new Domain

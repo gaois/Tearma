@@ -1,0 +1,44 @@
+﻿@model Gaois.Altcha.AltchaPageModel
+
+@{
+    Layout = "_HomeLayout";
+    ViewBag.swapper = "";
+}
+
+@section Rightie { }
+
+@section Scripts {
+    <script async defer src="https://cdn.jsdelivr.net/npm/altcha@3.4.1/dist/main/altcha.i18n.min.js" type="module"></script>
+    <script defer>
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('altcha-form');
+            var widget = document.querySelector('altcha-widget');
+
+            if (widget) {
+                widget.addEventListener('statechange', function (ev) {
+                    if (ev.detail.state === 'verified') {
+                        form.submit();
+                    }
+                });
+            }
+        });
+    </script>
+}
+
+<div id="altcha-container" style="max-width: 300px; margin: 50px auto 0px auto">
+    <p>Fíorú slándála · Security verification</p>
+    <form asp-action="VerifyPost" asp-controller="Altcha" id="altcha-form" method="POST">
+        <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+        <div style="height:80px;">
+            <altcha-widget
+                auto="onload"
+                challenge='@(Json.Serialize(Model.Challenge))'
+                language="ga">
+            </altcha-widget>
+        </div>
+    </form>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <p style="color:red;">Theip ar an bhfíorú. Bain triail as arís. · Verification failed. Please try again.</p>
+    }
+</div>

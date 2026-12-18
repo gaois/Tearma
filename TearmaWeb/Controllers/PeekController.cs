@@ -1,17 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Gaois.Altcha;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
 using TearmaWeb.Models;
 
 namespace TearmaWeb.Controllers;
 
-public class PeekController(Broker broker, IateBroker iateBroker, AltchaBroker altchaBroker) : Controller
+public class PeekController(Broker broker, IateBroker iateBroker) : Controller
 {
     [OutputCache]
+    [RequireAltchaVerification]
     public async Task<IActionResult> PeekTearma([FromQuery] string word)
     {
-        if(!await altchaBroker.verifyChallenge(Request))
-            return Unauthorized();
-
         PeekResult pr = new()
         {
             Word = word
@@ -23,11 +22,9 @@ public class PeekController(Broker broker, IateBroker iateBroker, AltchaBroker a
     }
 
     [OutputCache]
+    [RequireAltchaVerification]
     public async Task<IActionResult> PeekIate([FromQuery] string word)
     {
-        if(!await altchaBroker.verifyChallenge(Request))
-            return Unauthorized();
-
         PeekResult pr = new()
         {
             Word = word
