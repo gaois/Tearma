@@ -9,10 +9,7 @@ using Microsoft.Data.SqlClient;
 
 namespace TearmaWeb.Controllers;
 
-public class IateBroker(
-    IConfiguration config,
-    IHttpClientFactory httpClientFactory,
-    IHttpContextAccessor httpContextAccessor)
+public class IateBroker(IConfiguration config, IHttpClientFactory httpClientFactory)
 {
     private readonly string _iateUsername = config["IATE:Username"]!;
     private readonly string _iatePassword = config["IATE:Password"]!;
@@ -104,19 +101,9 @@ public class IateBroker(
         {
             var token = await GetAccessTokenAsync();
             var client = httpClientFactory.CreateClient("IATE");
-            var httpContext = httpContextAccessor.HttpContext;
 
             var payload = IateSearchPayloadBuilder.Build(model.Word);
             using var request = BuildSearchRequest(token, payload);
-
-            await IateAuditLog.LogAsync(
-                endpoint: "Peek",
-                word: model.Word,
-                apiUrl: request.RequestUri?.ToString() ?? "",
-                userAgent: httpContext?.Request.Headers.UserAgent.ToString() ?? "",
-                ipAddress: httpContext?.Connection.RemoteIpAddress?.ToString() ?? "",
-                referrer: httpContext?.Request.Headers.Referer.ToString());
-
             using var response = await client.SendAsync(request);
             response.EnsureSuccessStatusCode();
 
@@ -180,19 +167,9 @@ public class IateBroker(
         {
             var token = await GetAccessTokenAsync();
             var client = httpClientFactory.CreateClient("IATE");
-            var httpContext = httpContextAccessor.HttpContext;
 
             var payload = IateSearchPayloadBuilder.Build(model.Word);
             using var request = BuildSearchRequest(token, payload);
-
-            await IateAuditLog.LogAsync(
-                endpoint: "Search",
-                word: model.Word,
-                apiUrl: request.RequestUri?.ToString() ?? "",
-                userAgent: httpContext?.Request.Headers.UserAgent.ToString() ?? "",
-                ipAddress: httpContext?.Connection.RemoteIpAddress?.ToString() ?? "",
-                referrer: httpContext?.Request.Headers.Referer.ToString());
-
             using var response = await client.SendAsync(request);
             response.EnsureSuccessStatusCode();
 
