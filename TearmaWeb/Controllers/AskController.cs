@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using BotDetect.Web.Mvc;
-using TearmaWeb.Models.Ask;
-using System.Net.Mail;
+﻿using Gaois.Altcha;
+using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using System.Net.Mail;
+using TearmaWeb.Models.Ask;
 
 namespace TearmaWeb.Controllers;
 
@@ -12,6 +12,7 @@ public class AskController(IConfiguration configuration) : Controller
         request.Host.Host.Equals("super.tearma.ie", StringComparison.OrdinalIgnoreCase);
 
     [HttpGet]
+    [RequireAltchaVerification]
     public IActionResult Ask()
     {
         var model = new Ask
@@ -26,6 +27,7 @@ public class AskController(IConfiguration configuration) : Controller
     }
 
     [HttpPost]
+    [RequireAltchaVerification]
     public IActionResult Ask(
         string? termEN,
         string? termXX,
@@ -58,43 +60,35 @@ public class AskController(IConfiguration configuration) : Controller
             !string.IsNullOrWhiteSpace(name) &&
             (!string.IsNullOrWhiteSpace(email) || !string.IsNullOrWhiteSpace(phone)))
         {
-            var captcha = new MvcCaptcha("AskCaptcha");
+            model.Mode = "thanks";
 
-            if (captcha.Validate(HttpContext.Request.Form["CaptchaCode"]))
-            {
-                model.Mode = "thanks";
+            var subject = "Fiosrú téarmaíochta ó tearma.ie";
 
-                var subject = "Fiosrú téarmaíochta ó tearma.ie";
+            var html = BuildEmailBody(
+                termEN,
+                termXX,
+                context,
+                def,
+                example,
+                other,
+                termGA,
+                name,
+                email,
+                phone);
 
-                var html = BuildEmailBody(
-                    termEN,
-                    termXX,
-                    context,
-                    def,
-                    example,
-                    other,
-                    termGA,
-                    name,
-                    email,
-                    phone);
+            using var message = new MailMessage();
+            using var client = CreateSmtpClient();
 
-                using var message = new MailMessage();
-                using var client = CreateSmtpClient();
+            message.To.Add("tearmai@forasnagaeilge.ie");
+            message.Bcc.Add("tearma@dcu.ie");
+            message.Bcc.Add("ronan.doherty@dcu.ie");
+            message.From = new MailAddress("noreply@gaois.ie", "Téarma");
+            message.Subject = subject;
+            message.Body = html;
+            message.BodyEncoding = System.Text.Encoding.UTF8;
+            message.IsBodyHtml = true;
 
-                message.To.Add("tearmai@forasnagaeilge.ie");
-                message.Bcc.Add("tearma@dcu.ie");
-                message.From = new MailAddress("noreply@gaois.ie", "Téarma");
-                message.Subject = subject;
-                message.Body = html;
-                message.BodyEncoding = System.Text.Encoding.UTF8;
-                message.IsBodyHtml = true;
-
-                client.Send(message);
-            }
-            else
-            {
-                model.Mode = "captchaError";
-            }
+            client.Send(message);
         }
         else
         {

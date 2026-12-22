@@ -1,9 +1,7 @@
-﻿using BotDetect.Web;
-using Gaois.Altcha;
+﻿using Gaois.Altcha;
 using Gaois.QueryLogger;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.Rewrite;
-using Microsoft.AspNetCore.Server.Kestrel.Core;
 using TearmaWeb.Rules;
 
 namespace TearmaWeb;
@@ -12,8 +10,6 @@ public class Startup(IConfiguration configuration, IWebHostEnvironment environme
 {
     public void ConfigureServices(IServiceCollection services)
     {
-        services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>(); // needed by Captcha
-
         // MVC
         services.AddRouting(options =>
         {
@@ -24,42 +20,6 @@ public class Startup(IConfiguration configuration, IWebHostEnvironment environme
 
         // Altcha
         services.AddAltcha(configuration);
-
-        // Session (needed by BotDetect/Captcha)
-        services.AddSession(options =>
-        {
-            options.IdleTimeout = TimeSpan.FromMinutes(20);
-            options.Cookie.IsEssential = true;
-        });
-
-        // Synchronous I/O needed by BotDetect/Captcha (should replace)
-        if (environment.IsDevelopment())
-        {
-            services.Configure<KestrelServerOptions>(options =>
-            {
-                options.AllowSynchronousIO = true;
-            });
-        }
-        else if (environment.IsProduction())
-        {
-            services.Configure<IISServerOptions>(options =>
-            {
-                options.AllowSynchronousIO = true;
-            });
-        }
-
-        // Memory cache
-        services.AddMemoryCache();
-
-        // MiniProfiler
-        services.AddMiniProfiler();
-
-        // Output cache
-        services.AddOutputCache(options =>
-        {
-            options.AddBasePolicy(builder => builder.Expire(TimeSpan.FromSeconds(60)));
-            options.AddPolicy("Extended", builder => builder.Expire(TimeSpan.FromHours(1)));
-        });
 
         // Exceptional
         services.AddExceptional(configuration.GetSection("Exceptional"), settings =>
@@ -74,6 +34,9 @@ public class Startup(IConfiguration configuration, IWebHostEnvironment environme
         // Http client
         services.AddHttpClient("IateClient");
         services.AddHttpContextAccessor();
+
+        // Memory cache
+        services.AddMemoryCache();
 
         // MiniProfiler
         services.AddMiniProfiler();
@@ -121,12 +84,6 @@ public class Startup(IConfiguration configuration, IWebHostEnvironment environme
             app.UseStatusCodePagesWithReExecute("/error/{0}");
             app.UseExceptional();
         }
-
-        // Session must come before Captcha
-        app.UseSession();
-
-        // Captcha middleware (must be after session)
-        app.UseCaptcha(configuration);
 
         // Rewrite rules
         var options = new RewriteOptions();

@@ -13,11 +13,6 @@
     <PublishReadyToRun>true</PublishReadyToRun>
   </PropertyGroup>
 
-  <ItemGroup Condition="'$(Configuration)' == 'Release'">
-    <PublishReadyToRunExclude Include="BotDetect.Web.Mvc.dll" />
-    <PublishReadyToRunExclude Include="BotDetect.dll" />
-  </ItemGroup>
-
   <ItemGroup>
     <None Remove="Controllers\Scripts\pub_advsearch.sql" />
     <None Remove="Controllers\Scripts\pub_advsearch_metadata.sql" />
@@ -34,7 +29,6 @@
 
   <ItemGroup>
     <PackageReference Include="Ansa.Extensions" Version="0.2.6" />
-    <PackageReference Include="Captcha" Version="4.4.2" />
     <PackageReference Include="Gaois.Altcha" Version="0.6.0" />
     <PackageReference Include="Gaois.QueryLogger.AspNetCore" Version="0.7.7-alpha" />
     <PackageReference Include="LigerShark.WebOptimizer.Core" Version="3.0.477" />
